@@ -161,9 +161,9 @@ export function Header() {
           <a href="#top" onClick={(e) => go(e, "top")} className="text-[15px] font-semibold uppercase">
             {site.shortName}
           </a>
-          <span className="label hidden items-center gap-2 text-muted-dark sm:flex">
+          <span className="label flex items-center gap-2 text-muted-dark">
             <span className="dot loop" aria-hidden />
-            Dubai <Clock />
+            <span className="hidden sm:inline">Dubai</span> <Clock />
           </span>
           <button
             ref={menuBtnRef}
