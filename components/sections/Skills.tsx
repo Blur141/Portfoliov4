@@ -27,11 +27,19 @@ export function Skills() {
               <h3 className="row-shift font-semiwide col-span-10 text-[clamp(1.5rem,2.7vw,2.6rem)] leading-none font-bold tracking-[-0.025em] md:col-span-4">
                 {g.name}
               </h3>
-              <p className="col-span-12 text-base leading-relaxed text-muted md:col-span-7 md:text-lg">
+              {/* Real spaces between items so the line can wrap on narrow screens */}
+              <p className="col-span-12 min-w-0 text-base leading-relaxed text-muted [overflow-wrap:anywhere] md:col-span-7 md:text-lg">
                 {g.items.map((item, j) => (
                   <span key={item}>
                     {item}
-                    {j < g.items.length - 1 ? <span aria-hidden className="mx-2 text-accent">•</span> : null}
+                    {j < g.items.length - 1 ? (
+                      <>
+                        {" "}
+                        <span aria-hidden className="mx-1 text-accent">
+                          •
+                        </span>{" "}
+                      </>
+                    ) : null}
                   </span>
                 ))}
               </p>
