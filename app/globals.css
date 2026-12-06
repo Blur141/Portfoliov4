@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Paper & Ink — design tokens
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --paper: #eceae4;
+  --paper-2: #e3e0d8;
+  --ink: #141312;
+  --ink-2: #1f1e1c;
+  --muted: #625d57; /* on paper: 5.3:1 */
+  --muted-dark: #a39d95; /* on ink:   6.9:1 */
+  --line: rgba(20, 19, 18, 0.14);
+  --line-dark: rgba(236, 234, 228, 0.14);
+  --accent: #ff4a1c; /* signal orange — dots, small details, never body text */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-muted-dark: var(--muted-dark);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+  --color-accent: var(--accent);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+/* Lenis (full tier only) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Type helpers ─────────────────────────────────────────────────────── */
+/* Archivo is variable on width: "wdth" 125 = expanded display cut. */
+.font-wide {
+  font-variation-settings: "wdth" 125;
+  font-stretch: 125%;
+}
+.font-semiwide {
+  font-variation-settings: "wdth" 112;
+  font-stretch: 112%;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.text-balance {
+  text-wrap: balance;
+}
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Fit giant type to the container: --chars = characters on the longest
+   line, ~0.82em = average width of an expanded extra-bold capital. */
+.fit {
+  --pad: 2.5rem;
+  font-size: min(var(--max, 8.5rem), calc((min(100vw, 1440px) - var(--pad)) / (var(--chars, 8) * var(--ratio, 0.82))));
+}
+@media (min-width: 768px) {
+  .fit {
+    --pad: 5rem;
+  }
+}
+.fit-bleed {
+  font-size: min(var(--max, 24rem), calc((100vw - 2.5rem) / (var(--chars, 8) * var(--ratio, 0.8))));
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 768px) {
+  .wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* ── Paper grain (static, one fixed layer) ────────────────────────────── */
+.grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.22;
+}
+
+/* ── Status dot ───────────────────────────────────────────────────────── */
+.dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--accent);
+  flex: none;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping 2s var(--ease-out) infinite;
+}
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* ── Letter-roll links ────────────────────────────────────────────────── */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.2;
+}
+.roll-row {
+  display: block;
+  white-space: nowrap;
+}
+.roll-row + .roll-row {
+  position: absolute;
+  inset: 0;
+}
+.roll-ch {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-io);
+  transition-delay: calc(var(--i, 0) * 16ms);
+}
+.roll-row + .roll-row .roll-ch {
+  transform: translate3d(0, 110%, 0);
+}
+.roll-host:hover .roll-row:first-child .roll-ch,
+.roll-host:focus-visible .roll-row:first-child .roll-ch {
+  transform: translate3d(0, -110%, 0);
+}
+.roll-host:hover .roll-row + .roll-row .roll-ch,
+.roll-host:focus-visible .roll-row + .roll-row .roll-ch {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Arrow that nudges on hover */
+.nudge {
+  display: inline-block;
+  transition: transform 0.4s var(--ease-out);
+}
+.roll-host:hover .nudge,
+.group:hover .nudge {
+  transform: translate3d(3px, -3px, 0);
+}
+
+/* ── Hairline list rows ───────────────────────────────────────────────── */
+.row-hover {
+  position: relative;
+  isolation: isolate;
+}
+.row-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.25rem;
+  background: var(--paper-2);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  z-index: -1;
+}
+.row-hover:hover::before {
+  opacity: 1;
+}
+.row-shift {
+  transition: transform 0.45s var(--ease-out);
+}
+.row-hover:hover .row-shift {
+  transform: translate3d(0.75rem, 0, 0);
+}
+
+/* ── Marquee ──────────────────────────────────────────────────────────── */
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+  will-change: transform;
+}
+.marquee-track[data-dir="right"] {
+  animation-direction: reverse;
+  animation-duration: 70s;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ── ORION illustration ───────────────────────────────────────────────── */
+.packet {
+  stroke-dasharray: 5 400;
+  animation: packet 3.2s linear infinite;
+}
+@keyframes packet {
+  from {
+    stroke-dashoffset: 405;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.alert-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: alert 3.2s var(--ease-out) infinite;
+}
+@keyframes alert {
+  0%,
+  55% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* Pause loops when off-screen */
+[data-paused="true"] .loop,
+[data-paused="true"] .loop::after {
+  animation-play-state: paused !important;
+}
+
+/* ── Pre-hide animated elements (only when JS has chosen a motion tier) ─ */
+html[data-tier="full"] [data-anim],
+html[data-tier="lite"] [data-anim] {
+  opacity: 0;
+}
+
+/* Hero: full tier = GSAP (hidden until JS); lite = CSS rise, no JS needed,
+   so the headline paints immediately on phones. */
+html[data-tier="lite"] [data-hero][data-anim] {
+  opacity: 1; /* lite never hides the hero: it only rises (transform) */
+  animation: hero-rise 0.9s var(--ease-out) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes hero-rise {
+  from {
+    transform: translate3d(0, 28px, 0);
+  }
+}
+
+/* ── Minimal tier / reduced motion: no motion at all ─────────────────── */
+html[data-tier="minimal"] *,
+html[data-tier="minimal"] *::before,
+html[data-tier="minimal"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-tier="minimal"] .marquee-track {
+  flex-wrap: wrap;
+  width: auto;
+}
+html[data-tier="minimal"] .marquee-dup {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
